@@ -8,11 +8,29 @@ import {
   Users, 
   Play, 
   CheckCircle,
-  Code2
+  Code2,
+  BookOpen
 } from 'lucide-react';
 import { LEVEL_MAP } from '@/lib/constants';
+import { createClient } from '@/lib/supabase/server';
+import { getUserProgress, enrollCourse } from '@/features/progress/actions';
 
-export default function SqlCourseLanding() {
+export default async function SqlCourseLanding() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  let isEnrolled = false;
+  if (user) {
+    try {
+      const progressRes = await getUserProgress('sql');
+      if (progressRes.success) {
+        isEnrolled = progressRes.data.enrolled;
+      }
+    } catch (err) {
+      console.error('Failed to load user enrollment status:', err);
+    }
+  }
+
   const pointsOfLearning = [
     'เข้าใจโครงสร้างฐานข้อมูลเชิงสัมพันธ์ (Relational Database) และวิธีการจัดเก็บข้อมูลในตาราง',
     'ดึงข้อมูลและคัดกรองแถวข้อมูลเงื่อนไขต่างๆ คล่องตัวด้วย SELECT, WHERE, ORDER BY, LIMIT',
@@ -21,6 +39,12 @@ export default function SqlCourseLanding() {
     'เพิ่มความระเบียบของโค้ดด้วย Common Table Expressions (CTE) และคำนวณสถิติซับซ้อนด้วย Window Functions',
     'ประยุกต์ทำ Business Case จริง เช่น Cohort Analysis, RFM Customer Segmentation, และอัตราการเติบโตธุรกิจ'
   ];
+
+  // Inline server action wrapper for enrollment
+  const handleEnroll = async () => {
+    'use server';
+    await enrollCourse('sql');
+  };
 
   return (
     <div className="bg-slate-950 py-16">
@@ -91,21 +115,63 @@ export default function SqlCourseLanding() {
               </div>
             </div>
 
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link
-                href="/courses/sql/lessons"
-                className="px-8 py-3.5 rounded-xl bg-emerald-400 text-slate-950 font-bold hover:brightness-110 active:scale-95 transition-all text-center flex items-center justify-center gap-2"
-              >
-                <Play className="w-4 h-4 fill-slate-950" />
-                เริ่มเรียนบทเรียนแรก
-              </Link>
+            {/* CTAs dynamic based on authentication and enrollment */}
+            <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
+              {!user ? (
+                <>
+                  <Link
+                    href="/login"
+                    className="px-8 py-3.5 rounded-xl bg-emerald-400 text-slate-950 font-bold hover:brightness-110 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    สมัครเรียนคอร์สนี้
+                  </Link>
+                  <Link
+                    href="/courses/sql/lessons"
+                    className="px-8 py-3.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 font-semibold hover:bg-slate-800 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    ดูเนื้อหาบทเรียน
+                  </Link>
+                </>
+              ) : isEnrolled ? (
+                <>
+                  <div className="px-6 py-3 rounded-xl bg-emerald-950/40 border border-emerald-900/30 text-emerald-300 text-sm font-semibold flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4" />
+                    กำลังเรียนคอร์สนี้อยู่
+                  </div>
+                  <Link
+                    href="/courses/sql/lessons"
+                    className="px-8 py-3.5 rounded-xl bg-emerald-400 text-slate-950 font-bold hover:brightness-110 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 fill-slate-950" />
+                    เรียนต่อบทเรียนถัดไป
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <form action={handleEnroll} className="flex">
+                    <button
+                      type="submit"
+                      className="px-8 py-3.5 rounded-xl bg-emerald-400 text-slate-950 font-bold hover:brightness-110 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      สมัครเข้าเรียนคอร์สนี้ฟรี
+                    </button>
+                  </form>
+                  <Link
+                    href="/courses/sql/lessons"
+                    className="px-8 py-3.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 font-semibold hover:bg-slate-800 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    ดูเนื้อหาบทเรียน
+                  </Link>
+                </>
+              )}
+              
               <Link
                 href="/courses/sql/challenges"
-                className="px-8 py-3.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 font-semibold hover:bg-slate-800 active:scale-95 transition-all text-center flex items-center justify-center gap-2"
+                className="px-8 py-3.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-350 font-semibold hover:bg-slate-850 active:scale-95 transition-all text-center flex items-center justify-center gap-2"
               >
                 <Code2 className="w-4 h-4" />
-                ท้าทายโจทย์ SQL (5 Levels)
+                โจทย์ท้าทาย SQL (5 Levels)
               </Link>
             </div>
           </div>

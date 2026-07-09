@@ -34,14 +34,22 @@
 
 ---
 
-## 🚀 EP 4: Progress Tracking & SQL Challenge Checker (ถัดไป)
-**เป้าหมาย:** เชื่อมต่อตัวรัน SQL และระบบจำลอง Sandbox เพื่อตรวจคำตอบและเก็บประวัติผู้เรียนจริงอย่างปลอดภัย
-- **Sandbox Security Boundary (สำคัญที่สุด)**:
-  - วางระบบ Sandbox ป้องกันคำสั่งดิบเขียนทับฐานข้อมูลหลัก (Production)
-  - จำกัดระดับสิทธิ์ใช้งานเป็น Read-Only, กำหนด Query execution timeout ไม่เกิน 3 วินาที และกำหนดโควตาส่งคืนแถวข้อมูลไม่เกิน 100 แถว
-- **Interactive SQL Runner**:
-  - ติดตั้ง SQLite (in-browser / WASM) หรือ Isolated Sandbox PostgreSQL Database เพื่อใช้ในการประมวลผลคำสั่ง SELECT ของผู้ใช้จริง
-  - พัฒนา Challenge Checker หลังบ้านเพื่อเปรียบเทียบผลลัพธ์คำสั่งของผู้เรียนเข้ากับ Expected Result Schema
-- **Database Progress State**:
-  - สร้างตารางเก็บสถานะบทเรียนที่เรียนจบ ตารางเก็บประวัติส่งคำสั่งโจทย์ SQL และระบบคะแนนสะสม XP บันทึกลง Supabase DB จริง
-  - อัปเดตแถบความคืบหน้าของ Dashboard ให้เชื่อมโยงตรงตามข้อมูลของผู้ใช้นั้นๆ ในฐานข้อมูลจริง
+## 📈 EP 4: Progress Tracking Database (เสร็จสิ้น)
+**เป้าหมาย:** บันทึกประวัติและเก็บข้อมูลความก้าวหน้าการเรียนรู้ของผู้เรียนลงฐานข้อมูล Supabase ภายใต้สิทธิ์ RLS อย่างเป็นระเบียบ
+- [x] ออกแบบตาราง `course_enrollments`, `lesson_progress` และ `challenge_attempts` ใน `supabase/migrations/002_create_learning_progress.sql`
+- [x] เปิดการใช้งาน RLS และตั้งค่านโยบายความปลอดภัยตรวจสอบเทียบระดับสิทธิ์เฉพาะของตนเอง `auth.uid() = user_id`
+- [x] เขียน Server Actions ใน `src/features/progress/actions.ts` จัดการบันทึกสถานะการเรียนและทำโจทย์ท้าทายจริง
+- [x] ปรับปรุงแดชบอร์ด (`/dashboard`) ดึงข้อมูลประวัติการเรียนแบบเรียลไทม์ และทำหน้า Empty State ในภาษาไทยรองรับกรณีนักเรียนยังไม่ได้สมัครเรียน
+- [x] ปรับปรุงหน้าบทเรียน (`/courses/sql/lessons`) และหน้ารายวิชา (`/courses/sql`) แสดงสถานะล็อกอิน สมัครเรียน และทำเครื่องหมายจบในแต่ละบทเรียน
+
+---
+
+## 🚀 EP 5: SQL Playground & Security Sandbox (ถัดไป)
+**เป้าหมาย:** นำระบบรันคำสั่ง SQL จริงแบบปลอดภัยในตัวบราวเซอร์และหลังบ้าน พร้อมการตรวจสอบเงื่อนไขคำสั่ง
+- **WASM SQL Sandbox**:
+  - ติดตั้งและเขียนสะพานเชื่อมต่อกับ SQL.js หรือ WebAssembly SQLite สำหรับประมวลผลคำสั่ง SELECT ของผู้ใช้โดยตรงบนฝั่งไคลเอนต์แยกขาดจากเซิร์ฟเวอร์
+  - ในกรณีใช้หลังบ้าน จะทำการตั้งค่า Database replica สิทธิ์ Read-only, จำกัด Query execution timeout ไม่เกิน 3 วินาที และกำหนดโควตาส่งคืนแถวข้อมูลไม่เกิน 100 แถว
+- **Query Evaluation & Checker**:
+  - พัฒนา Challenge Checker เปรียบเทียบผลลัพธ์คำสั่งของผู้เรียนเข้ากับ Expected Result Schema ในฝั่งหลังบ้าน
+  - ซิงก์ผลลัพธ์การทำข้อสอบและคะแนน XP บันทึกลงตาราง `challenge_attempts` และอัปเดตความคืบหน้าโจทย์ท้าทายบนแดชบอร์ดโดยทันที
+

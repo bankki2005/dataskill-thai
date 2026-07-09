@@ -60,8 +60,10 @@
    - **NEXT_PUBLIC_SUPABASE_URL** และ **NEXT_PUBLIC_SUPABASE_ANON_KEY**: สามารถเปิดเผยในฝั่ง Client Bundle ได้ เนื่องจากออกแบบมาเพื่อเข้าถึงฐานข้อมูลภายใต้การควบคุมของนโยบาย RLS
    - **service_role key**: **ห้ามนำมาแสดงหรือใช้บนโค้ดฝั่ง Client component โดยเด็ดขาด** เนื่องจากมีสิทธิ์ข้ามผ่านทุกกฎ RLS (Bypass RLS) และสามารถเข้าควบคุม/ลบข้อมูลทั้งหมดในระบบได้ คีย์นี้ต้องใช้เฉพาะหลังบ้านบน Server-Side หรือ Scripts ควบคุมระบบเท่านั้น
 2. **การบังคับใช้ Row Level Security (RLS)**:
-   - ตารางข้อมูลสาธารณะทั้งหมดที่สร้างขึ้นบน Supabase (รวมถึงตาราง `profiles`) ต้องเปิดใช้งาน RLS (`alter table table_name enable row level security;`) เสมอ
-   - เขียนนโยบาย (Policies) ควบคุมสิทธิ์การเขียนและอ่านอย่างละเอียด เช่น ตาราง `profiles` กำหนดสิทธิ์ให้ผู้ใช้ที่ระบุ UID ตรงกันเท่านั้นถึงจะสามารถทำการอัปเดตหรือเพิ่มข้อมูลได้ (`auth.uid() = id`) เพื่อสกัดการลักลอบแก้ไขโปรไฟล์ผู้อื่น
+   - ตารางข้อมูลสาธารณะทั้งหมดที่สร้างขึ้นบน Supabase (รวมถึงตาราง `profiles`, `course_enrollments`, `lesson_progress`, และ `challenge_attempts`) ต้องเปิดใช้งาน RLS (`alter table table_name enable row level security;`) เสมอ
+   - เขียนนโยบาย (Policies) ควบคุมสิทธิ์การเขียนและอ่านอย่างละเอียด เช่น:
+     - ตาราง `profiles`: กำหนดให้ผู้ใช้แก้ไขได้เฉพาะแถวข้อมูลที่ตรงกับ UID ของตนเอง (`auth.uid() = id`)
+     - ตาราง `course_enrollments`, `lesson_progress`, `challenge_attempts`: บังคับให้นักเรียนสามารถอ่าน เขียน หรืออัปเดตสถิติได้เฉพาะแถวข้อมูลของตนเองเท่านั้น โดยตรวจเทียบ `auth.uid() = user_id` ป้องกันการขโมยคะแนนและแอบแก้ไขสถานะเรียนข้ามบัญชี
 3. **การเข้าถึงฐานข้อมูลผ่าน Schema Definer ใน Triggers**:
    - ฟังก์ชัน Triggers (เช่น `handle_new_user()`) ที่เข้าถึงตารางจากระบบ Auth ของ Supabase ต้องเพิ่มการจำกัดสิทธิ์ `security definer` และระบุ `search_path = public` เพื่อความมั่นใจว่าฟังก์ชันจะรันด้วยระดับความปลอดภัยสูงสุดและไม่โดนแฮกผ่าน Search path manipulation
 
