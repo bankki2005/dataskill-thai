@@ -32,11 +32,16 @@ dataskill-thai/
 │   │   ├── sqlLessons.ts     # บทเรียน SQL
 │   │   └── sqlChallenges.ts  # โจทย์และ Schema ผลลัพธ์
 │   ├── lib/                  # ตัวช่วยทำงาน (Helpers), Constants และ Validator
+│   │   ├── supabase/         # โฟลเดอร์ตั้งค่าเชื่อมต่อกับระบบ Supabase (EP 3)
+│   │   │   ├── client.ts     # client-side component creation
+│   │   │   ├── server.ts     # server-side component creation
+│   │   │   └── middleware.ts # session cookies refresh
 │   │   ├── api-response.ts   # ตัวควบคุม Format JSON API ให้สอดคล้องกัน
 │   │   ├── constants.ts      # ค่าคงที่สำหรับชื่อเว็บ คำโปรย และ Level Map
 │   │   └── validators.ts     # Zod Validation Schemas
-│   └── types/                # ไฟล์รวม TypeScript Interfaces
-│       └── index.ts          # Course, Lesson, Challenge, ApiResponse
+│   ├── types/                # ไฟล์รวม TypeScript Interfaces
+│   │   └── index.ts          # Course, Lesson, Challenge, ApiResponse
+│   └── proxy.ts              # Next.js proxy จัดการ cookie refresh (EP 3)
 ├── .env.example              # ตัวอย่างการตั้งค่า Environment Variables
 ├── package.json              # รายละเอียด Dependencies และ NPM Scripts
 └── tsconfig.json             # การตั้งค่า TypeScript Compiler
@@ -65,4 +70,6 @@ dataskill-thai/
 ## 3. Data Flow (การไหลของข้อมูล)
 
 - **Frontend Pages**: เป็น Server Components โดยส่วนใหญ่เพื่อประสิทธิภาพด้าน SEO และความเร็ว ยกเว้นหน้าโจทย์ฝึกเขียน SQL (`challenges`) หรือแดชบอร์ดที่มี Interactive Interaction จะใส่ `'use client'`
-- **Data Source Isolation**: ไฟล์ข้อมูล Mock อยู่ใน `src/data/` ทำหน้าที่จำลอง Database เพื่อให้เฟสถัดไปสามารถเปลี่ยนไปเชื่อมฐานข้อมูลจริง (เช่น Supabase หรือ PostgreSQL) ได้ทันทีโดยไม่กระทบโครงสร้าง UI
+- **Data Source Isolation**:
+  - **ระบบสมาชิกและประวัติผู้เรียน**: ข้อมูลของเซสชันล็อกอิน บัญชีอีเมล และตารางผู้ใช้งาน `public.profiles` จะเชื่อมตรงแบบเรียลไทม์ไปยัง **Supabase Auth & Database**
+  - **หลักสูตรการสอน (Curriculum data)**: ข้อมูลรายชื่อวิชา บทเรียน และโจทย์ SQL จะเก็บแบบ Static Mock Data ในโฟลเดอร์ `src/data/` เพื่อความคงที่ รวดเร็ว และสามารถอัปเดตโครงสร้างง่ายในระยะยาว

@@ -1,0 +1,101 @@
+'use client';
+
+import React, { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
+import { loginAction } from '@/app/login/actions';
+import { Lock, Mail, Loader2, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+
+export default function LoginForm() {
+  const router = useRouter();
+
+  const [state, formAction, isPending] = useActionState(
+    async (prevState: any, formData: FormData) => {
+      const res = await loginAction(prevState, formData);
+      if (res.success && res.redirect) {
+        router.push(res.redirect);
+        router.refresh();
+      }
+      return res;
+    },
+    { success: false, error: '' }
+  );
+
+  return (
+    <div className="w-full max-w-md p-8 rounded-2xl border border-slate-900 bg-slate-900/20 backdrop-blur-md shadow-2xl">
+      <div className="text-center mb-8">
+        <h1 className="text-2xl font-bold text-white font-display mb-2">เข้าสู่ระบบ</h1>
+        <p className="text-xs text-slate-400">พัฒนาทักษะ Data Skill ของคุณต่อจากบทเรียนล่าสุด</p>
+      </div>
+
+      {state?.error && (
+        <div className="p-4 rounded-xl bg-red-950/40 border border-red-900/30 text-xs text-red-400 mb-6 flex gap-2 items-center">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{state.error}</span>
+        </div>
+      )}
+
+      <form action={formAction} className="space-y-5">
+        <div>
+          <label htmlFor="email" className="block text-xs font-semibold text-slate-400 mb-2">
+            อีเมลผู้ใช้
+          </label>
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <Mail className="w-4 h-4" />
+            </div>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              placeholder="example@email.com"
+              className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-900 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500/50 transition-all font-sans"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="password" className="block text-xs font-semibold text-slate-400 mb-2">
+            รหัสผ่าน
+          </label>
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <Lock className="w-4 h-4" />
+            </div>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              placeholder="••••••••"
+              className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-900 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500/50 transition-all font-sans"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="w-full py-3.5 px-4 rounded-xl bg-emerald-400 text-slate-950 font-bold hover:brightness-105 active:scale-98 transition-all flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          {isPending ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              กำลังเข้าสู่ระบบ...
+            </>
+          ) : (
+            'เข้าสู่ระบบ'
+          )}
+        </button>
+      </form>
+
+      <div className="mt-8 text-center text-xs text-slate-550 border-t border-slate-900/60 pt-6">
+        ยังไม่มีบัญชี?{' '}
+        <Link href="/signup" className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">
+          สมัครสมาชิกใหม่
+        </Link>
+      </div>
+    </div>
+  );
+}

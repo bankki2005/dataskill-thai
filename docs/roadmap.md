@@ -1,50 +1,47 @@
 # Product Roadmap - DataSkill Thai
 
-แผนพัฒนาฟีเจอร์ของแพลตฟอร์มเรียน Data Skills ภาษาไทย ตั้งแต่จุดเริ่มต้นไปจนถึงระบบฝึกงานเสมือนจริง
+แผนพัฒนาฟีเจอร์ของแพลตฟอร์มเรียน Data Skills ภาษาไทย ตั้งแต่จุดเริ่มต้นไปจนถึงระบบวิเคราะห์ข้อมูลธุรกิจจำลองแบบสมจริง
 
 ---
 
-## 🏁 EP 1: Foundations (ปัจจุบัน)
+## 🏁 EP 1 & EP 1.5: Foundations & QA Polish (เสร็จสิ้น)
 **เป้าหมาย:** วางรากฐานทางโครงสร้าง สถาปัตยกรรม และหน้าตาเว็บไซต์ระดับพรีเมียม
 - [x] ออกแบบหน้าแรกและระบบนำทางภาษาไทยทั้งหมดแบบ Responsive
 - [x] วางระบบจำลองข้อมูล (Mock Data) ของคอร์ส บทเรียน และโจทย์ SQL ระดับ 1-5
-- [x] พัฒนา API โครงสร้างหลักสำหรับการดึงข้อมูล ตรวจเช็คการทำงาน และ Validate พารามิเตอร์ด้วย Zod
-- [x] ออกแบบสถาปัตยกรรมและวางคู่มือความปลอดภัยเบื้องต้น
+- [x] พัฒนา API โครงสร้างหลังบ้านสำหรับดึงข้อมูล ปรับปรุง Response Format และคัดกรองข้อมูลด้วย Zod
+- [x] ขัดเกลา UI และแก้ไขคลาสสีนอกระบบทั้งหมดให้ทำงานสอดคล้องตามมาตรฐาน Tailwind CSS
 
 ---
 
-## 🚀 EP 2: Auth & Interactive Playground (ถัดไป)
-**เป้าหมาย:** เชื่อมต่อระบบล็อกอิน บันทึกความก้าวหน้า และรัน SQL ได้จริงอย่างปลอดภัย
-- **Authentication**:
-  - เชื่อมต่อกับ Supabase Auth (Sign In / Sign Up)
-  - จัดการสิทธิ์การเรียนและเก็บข้อมูลระดับโปรไฟล์ผู้เรียน
-- **SQL Playground (จะพัฒนาหลังจากวางระบบ Sandbox Security เสร็จสมบูรณ์)**:
-  - วางระบบ Sandbox, สิทธิ์การใช้งาน Read-only และติดตั้งข้อจำกัด Query Timeout / Row Limits เป็นด่านแรกก่อนการอนุญาตประมวลผลจริง
-  - ติดตั้ง SQLite (in-browser) หรือ Isolated Sandbox Database สำหรับรันประเมินผลโจทย์ผู้เรียนแยกจากระบบหลัก
-  - เขียน Logic ตรวจคำตอบ (Challenge Checker) เปรียบเทียบ Schema ผลลัพธ์ของผู้เรียนกับ Expected Schema
-  - บันทึกประวัติและสะสมค่าประสบการณ์ XP ของผู้เรียนลงฐานข้อมูล
-- **Dashboard Upgrade**:
-  - ดึงข้อมูลจริงจากระบบ Auth มาสรุปกราฟผลสัมฤทธิ์และจำนวนบทเรียนที่เรียนจบจริง
+## 📦 EP 2: Deployment Readiness (เสร็จสิ้น)
+**เป้าหมาย:** เตรียมโปรเจกต์ให้พร้อมเผยแพร่และติดตั้งคู่มือรันเว็บระดับมืออาชีพ
+- [x] เพิ่มสคริปต์ตรวจสอบชนิดข้อมูล `"typecheck": "tsc --noEmit"` ใน package.json
+- [x] ป้องกันไฟล์ตัวแปรสภาพแวดล้อมจริงรั่วไหลด้วย `.gitignore`
+- [x] จัดทำคู่มือตั้งค่า Git และการนำเว็บขึ้นระบบ Vercel Dashboard ใน `docs/deployment.md`
+- [x] ทำรายการตรวจสอบคุณภาพความปลอดภัย ความเข้ากันได้ และประสิทธิภาพใน `docs/production-checklist.md`
 
 ---
 
-## 🐍 EP 3: Python, Excel, Power BI Paths
-**เป้าหมาย:** ขยายบทเรียนเพิ่มความหลากหลายครอบคลุมทักษะ Data Analyst ครบวงจร
-- **Python for Data Science**:
-  - แนะนำ Pandas, NumPy และ Matplotlib
-  - หน้าจำลองรัน Python Script เบื้องต้นผ่านระบบตรวจสอบออนไลน์
-- **Excel & Power BI Tracks**:
-  - คอร์สสอนการใช้ VLOOKUP, XLOOKUP, Pivot Tables ใน Excel พร้อมไฟล์ดาวน์โหลดประกอบ
-  - คอร์สประกอบ Dashboard ด้วย Power BI และตัวอย่างโปรเจกต์นำเสนอพอร์ตโฟลิโอ
-- **Certificate Issuance**:
-  - ระบบตรวจสอบและออกเกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate) เมื่อเรียนจบทุกเลเวลของหลักสูตร
+## 🔑 EP 3: Supabase Auth Foundation (เสร็จสิ้น)
+**เป้าหมาย:** ติดตั้งระบบล็อกอิน สมัครสมาชิก และเชื่อมโยงโปรไฟล์ผู้ใช้งานกับ Supabase Auth อย่างปลอดภัย
+- [x] ติดตั้ง Dependencies สำหรับทำงานร่วมกับ Supabase: `@supabase/supabase-js`, `@supabase/ssr`
+- [x] จัดทำฟังก์ชันเซ็ตอัป Supabase Client ใน `src/lib/supabase` (client, server, middleware)
+- [x] ออกแบบหน้าเว็บ `/login`, `/signup`, และ callback route `/auth/callback` รองรับการทำ Code-exchange
+- [x] พัฒนา Server Actions จัดการล็อกอิน สมัครสมาชิกเก็บ Metadata และฟอร์มออกจากระบบ
+- [x] ดึงข้อมูลผู้ใช้งานจริงไปแสดงผลบน Dashboard และปรับ Navbar สลับการแสดงผลตามสถานะล็อกอิน
+- [x] ทำไฟล์ SQL สำหรับโครงสร้างตาราง profiles และระบบ trigger ดับเบิ้ลซิงก์ผู้ใช้ใหม่ใน `supabase/migrations/001_create_profiles.sql`
+- [x] รองรับการ Build ยืดหยุ่น (Build Stability) ไม่แครชหากตัวแปรสภาพแวดล้อม Supabase เป็นค่าว่าง
 
 ---
 
-## 🏆 EP 4: Gamification & Enterprise Integration
-**เป้าหมาย:** เพิ่มความสนุกในการท้าทายตนเองและจำลองสภาพแวดล้อมทำงานจริง
-- **Leaderboard & Community**:
-  - ตารางคะแนนยอดสูงสุดรายสัปดาห์ / รายเดือนของเพื่อนร่วมทางเรียนรู้
-  - ฟอรั่มพูดคุยสอบถามปัญหาโค้ดของแต่ละโจทย์
-- **SQL Simulation Business Analytics**:
-  - จำลองฐานข้อมูลร้านค้า E-commerce หรือแอปพลิเคชันจริงขนาดใหญ่ (Big Data Replica) ให้ผู้เรียนทดลองประมวลผลข้อมูลระดับกิกะไบต์อย่างปลอดภัย
+## 🚀 EP 4: Progress Tracking & SQL Challenge Checker (ถัดไป)
+**เป้าหมาย:** เชื่อมต่อตัวรัน SQL และระบบจำลอง Sandbox เพื่อตรวจคำตอบและเก็บประวัติผู้เรียนจริงอย่างปลอดภัย
+- **Sandbox Security Boundary (สำคัญที่สุด)**:
+  - วางระบบ Sandbox ป้องกันคำสั่งดิบเขียนทับฐานข้อมูลหลัก (Production)
+  - จำกัดระดับสิทธิ์ใช้งานเป็น Read-Only, กำหนด Query execution timeout ไม่เกิน 3 วินาที และกำหนดโควตาส่งคืนแถวข้อมูลไม่เกิน 100 แถว
+- **Interactive SQL Runner**:
+  - ติดตั้ง SQLite (in-browser / WASM) หรือ Isolated Sandbox PostgreSQL Database เพื่อใช้ในการประมวลผลคำสั่ง SELECT ของผู้ใช้จริง
+  - พัฒนา Challenge Checker หลังบ้านเพื่อเปรียบเทียบผลลัพธ์คำสั่งของผู้เรียนเข้ากับ Expected Result Schema
+- **Database Progress State**:
+  - สร้างตารางเก็บสถานะบทเรียนที่เรียนจบ ตารางเก็บประวัติส่งคำสั่งโจทย์ SQL และระบบคะแนนสะสม XP บันทึกลง Supabase DB จริง
+  - อัปเดตแถบความคืบหน้าของ Dashboard ให้เชื่อมโยงตรงตามข้อมูลของผู้ใช้นั้นๆ ในฐานข้อมูลจริง

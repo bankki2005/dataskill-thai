@@ -27,6 +27,11 @@ npm install
 ```bash
 copy .env.example .env.local
 ```
+เปิดไฟล์ `.env.local` และกำหนดค่าคีย์เชื่อมโยง Supabase:
+- ไปยัง **Supabase Dashboard** -> เข้าสู่โปรเจกต์ของคุณ -> เข้าเมนู **Project Settings** -> **API**
+- คัดลอก **Project URL** นำมากรอกใส่ช่อง `NEXT_PUBLIC_SUPABASE_URL`
+- คัดลอก **Project API keys (anon / public)** นำมากรอกใส่ช่อง `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+*(หมายเหตุ: ใน EP 3 นี้ โปรเจกต์รองรับ build stability ห้ามปล่อยรหัสผ่านแครชแม้มิได้ใส่คีย์จริง)*
 
 ### 3. รันเซิร์ฟเวอร์จำลองเพื่อทดสอบ (Development Server)
 ```bash

@@ -1,7 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
 import { 
-  Users, 
   Clock, 
   Award, 
   Trophy, 
@@ -9,11 +10,40 @@ import {
   BookOpen, 
   ArrowRight, 
   CheckCircle2, 
-  ShieldCheck 
+  ShieldCheck,
+  User,
+  ShieldAlert
 } from 'lucide-react';
 import { LEVEL_MAP } from '@/lib/constants';
 
-export default function DashboardPlaceholder() {
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect('/login');
+  }
+
+  // Fetch profile
+  let profile = null;
+  let hasProfileError = false;
+
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .single();
+    
+    if (error && error.code !== 'PGRST116') {
+      // PGRST116 is single row not found, which means profile table is missing or empty
+      hasProfileError = true;
+    }
+    profile = data;
+  } catch (err) {
+    hasProfileError = true;
+  }
+
   const stats = [
     { label: 'คอร์สที่สมัครเรียน', value: '1 คอร์ส', icon: <BookOpen className="w-5 h-5 text-emerald-400" /> },
     { label: 'เวลาเรียนทั้งหมด', value: '2.5 ชั่วโมง', icon: <Clock className="w-5 h-5 text-indigo-400" /> },
@@ -27,6 +57,9 @@ export default function DashboardPlaceholder() {
     { action: 'สมัครเข้าเรียนคอร์ส "SQL for Data Analyst"', time: '3 วันที่แล้ว', type: 'course' }
   ];
 
+  const displayName = profile?.display_name || user.email;
+  const role = profile?.role || 'student (default)';
+
   return (
     <div className="bg-slate-950 py-12 min-h-screen">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -35,15 +68,33 @@ export default function DashboardPlaceholder() {
         <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-slate-400 mb-8 flex gap-3 items-center justify-between">
           <div className="flex gap-2.5 items-center">
             <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span><strong>โหมดเตรียมพร้อม EP 1:</strong> หน้านี้ใช้ระบบจำลองความก้าวหน้าของผู้เรียน (Mock State) เพื่อรองรับการเชื่อมต่อ Auth / Supabase ใน EP ถัดไป</span>
+            <span><strong>โหมดเตรียมพร้อม EP 3:</strong> บัญชีผู้ใช้ล็อกอินผ่านระบบ Supabase Auth จริงแล้ว ส่วนความก้าวหน้าและการเก็บคะแนนเป็น Mock State สำหรับ EP 4</span>
           </div>
         </div>
 
+        {/* Warning if profile is missing */}
+        {(!profile || hasProfileError) && (
+          <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-900/30 text-xs text-amber-300 mb-8 flex gap-3 items-start">
+            <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <h4 className="font-bold text-white mb-0.5">ไม่พบข้อมูลโปรไฟล์ในฐานข้อมูล</h4>
+              <span>ระบบตรวจสอบพบว่าคุณล็อกอินด้วยสิทธิ์ Supabase Auth สำเร็จ แต่ยังไม่ได้สร้าง Table <code>profiles</code> หรือรัน Trigger ใน Supabase ของคุณ กรุณารัน SQL Migration สคริปต์ในไฟล์ <code>supabase/migrations/001_create_profiles.sql</code> เพื่อผูกโครงสร้างผู้ใช้งาน</span>
+            </div>
+          </div>
+        )}
+
         {/* User Greeting Panel */}
         <div className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div>
-            <h1 className="text-3xl font-bold text-white font-display">สวัสดีคุณผู้เรียน!</h1>
-            <p className="text-slate-400 text-sm mt-1">ยินดีต้อนรับกลับสู่ DataSkill Thai มาพัฒนาทักษะข้อมูลของคุณต่อกันเถอะ</p>
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400 text-lg font-bold">
+              <User className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-white font-display">สวัสดีคุณ {displayName}</h1>
+              <p className="text-xs text-slate-400 mt-1">
+                อีเมลล็อกอิน: <span className="text-slate-300 font-mono">{user.email}</span> | สิทธิ์ใช้งาน: <span className="text-emerald-400 uppercase font-semibold">{role}</span>
+              </p>
+            </div>
           </div>
           <Link
             href="/courses/sql"
@@ -109,7 +160,7 @@ export default function DashboardPlaceholder() {
                               <CheckCircle2 className="w-3 h-3" /> Completed
                             </span>
                           ) : (
-                            <span className="text-[10px] text-slate-600 bg-slate-950 border border-slate-900 px-2 py-0.5 rounded">
+                            <span className="text-[10px] text-slate-650 bg-slate-950 border border-slate-900 px-2 py-0.5 rounded">
                               Locked
                             </span>
                           )}
@@ -144,7 +195,7 @@ export default function DashboardPlaceholder() {
               <Sparkles className="w-6 h-6 text-emerald-400 mx-auto" />
               <h3 className="text-sm font-bold text-white">ต้องการวิเคราะห์ในห้องเรียนเสมือนจริง?</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                เตรียมพบกับฟังก์ชันเชื่อมต่อ SQLite Playground และระบบส่งโจทย์ตรวจคำตอบออนไลน์ได้ใน EP 2 เร็วๆ นี้!
+                ใน EP 4 ถัดไป เราจะพัฒนา SQLite Playground และเพิ่มความปลอดภัย Sandbox เพื่อเปิดใช้งานตัวตรวจคำตอบจริง!
               </p>
             </div>
           </div>
