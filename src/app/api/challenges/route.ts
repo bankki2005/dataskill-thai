@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server';
 import { sqlChallenges } from '@/data/sqlChallenges';
-import { apiSuccess, apiError } from '@/lib/api-response';
 import { challengesQuerySchema } from '@/lib/validators';
 
 export async function GET(request: NextRequest) {
@@ -11,7 +10,15 @@ export async function GET(request: NextRequest) {
     // Validate using Zod schema
     const parsed = challengesQuerySchema.safeParse({ level: levelQuery });
     if (!parsed.success) {
-      return apiError('Invalid query parameter: level must be an integer between 1 and 5', 400);
+      return Response.json(
+        {
+          success: false,
+          data: null,
+          message: 'Validation Error',
+          error: 'Invalid query parameter: level must be an integer between 1 and 5'
+        },
+        { status: 400 }
+      );
     }
 
     const { level } = parsed.data;
@@ -21,8 +28,23 @@ export async function GET(request: NextRequest) {
       filteredChallenges = sqlChallenges.filter((c) => c.level === level);
     }
 
-    return apiSuccess(filteredChallenges, 'Successfully fetched SQL challenges');
+    return Response.json({
+      success: true,
+      data: filteredChallenges,
+      message: 'Successfully fetched SQL challenges',
+      error: null
+    });
   } catch (err: any) {
-    return apiError(err.message || 'Internal Server Error', 500);
+    console.error('Runtime error in GET /api/challenges:', err);
+    
+    return Response.json(
+      {
+        success: false,
+        data: null,
+        message: 'Internal Server Error',
+        error: err.message || String(err)
+      },
+      { status: 500 }
+    );
   }
 }
